@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Contrato {
+  id           String        @id @default(cuid())
+  numero       String        @unique
+  fornecedor   String
+  cnpj         String
+  objeto       String
+  recebimentos Recebimento[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Recebimento {
+  id             String            @id @default(cuid())
+  contratoId     String
+  contrato       Contrato          @relation(fields: [contratoId], references: [id])
+  numeroOficio   String
+  observacoes    String
+  caminhoPasta   String
+  itens          RecebimentoItem[]
+  createdAt      DateTime          @default(now())
+}
+
+model RecebimentoItem {
+  id                String       @id @default(cuid())
+  recebimentoId     String
+  recebimento       Recebimento  @relation(fields: [recebimentoId], references: [id])
+  descricao         String
+  quantidadePedido  Float
+  quantidadeRecebida Float
+  status            String
+}
